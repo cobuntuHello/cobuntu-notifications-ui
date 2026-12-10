@@ -20,8 +20,14 @@ describe("money rows land where the money is", () => {
     expect(d("PAYOUT_FAILED")).toBe("/my-payouts");
   });
 
-  it("sends a sale to the ledger, not to the product", () => {
-    // The fee and the payout are the part a seller opens this for.
+  it("sends a sale to the product's Buyers view: who bought and what they answered", () => {
+    // A community product's owner could not find the buyer: the personal
+    // ledger never lists a community's own sale (Método Semillas, 2026-12-10).
+    expect(d("SALE_COMPLETED", { itemHandle: "COM-505493-UNEG", itemId: "p1" })).toBe("/marketplace/COM-505493-UNEG/manage?view=buyers");
+    expect(d("SALE_COMPLETED", { itemId: "c1", productType: "COURSE" })).toBe("/learning/c1/manage?view=buyers");
+  });
+
+  it("falls back to the ledger for a sale that cannot name its product", () => {
     expect(d("SALE_COMPLETED")).toBe("/my-ledger");
   });
 
