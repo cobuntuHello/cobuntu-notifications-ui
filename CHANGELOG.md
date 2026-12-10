@@ -4,6 +4,11 @@ All notable changes to `@cobuntu/notifications-ui`.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [Semver](https://semver.org/spec/v2.0.0.html).
 
+## 1.26.0 — 2026-12-10
+
+### Added
+- `FEED_THREAD_REPLY` (T-512): "{actor} replied to your post" (`FEED_THREAD_REPLY_yourPost`, when `payload.yourPost`) or "{actor} replied in a thread" (`FEED_THREAD_REPLY`), with the reply as the snippet. Actor from the `replier*` keys, like `POST_COMMENT_REPLY`; a tap opens the thread (`payload.postId`).
+
 ## 1.25.0 — 2026-12-10
 
 ### Added

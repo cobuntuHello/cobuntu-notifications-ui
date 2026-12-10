@@ -865,3 +865,43 @@ describe("a bought gift after delivery", () => {
     }
   });
 });
+
+/**
+ * Feed thread replies (T-512, FEED_THREAD_REPLY): someone replied in a feed
+ * thread you are in. The row names the replier, says whether it was your post,
+ * shows the reply, and a tap opens the thread (payload.postId).
+ */
+describe("NotificationRow — feed thread replies", () => {
+  const payload = {
+    replierName: "RV",
+    replierUsertag: "rv",
+    replierAvatarUrl: null,
+    communityTag: "fsc",
+    chapterId: "ch-a",
+    messageId: "v-rv",
+    postId: "v",
+    text: "Sim! Para quando?",
+  };
+
+  it("says 'replied to your post' on your own post", () => {
+    const item = makeNotif({ type: "FEED_THREAD_REPLY", payload: { ...payload, yourPost: true } });
+    const { container } = render(<NotificationRow item={item} adapter={{}} now={now} />);
+    expect(container.textContent).toContain("RV replied to your post");
+    expect(container.textContent).toContain("Sim! Para quando?");
+  });
+
+  it("says 'replied in a thread' otherwise", () => {
+    const item = makeNotif({ type: "FEED_THREAD_REPLY", payload: { ...payload, yourPost: false } });
+    const { container } = render(<NotificationRow item={item} adapter={{}} now={now} />);
+    expect(container.textContent).toContain("RV replied in a thread");
+    expect(container.textContent).not.toContain("New activity");
+  });
+
+  it("opens the thread's post", () => {
+    const onPostClick = vi.fn();
+    const item = makeNotif({ type: "FEED_THREAD_REPLY", payload: { ...payload, yourPost: true } });
+    const { container } = render(<NotificationRow item={item} adapter={{ onPostClick }} now={now} />);
+    expect(clickRow(container)).toBe(true);
+    expect(onPostClick).toHaveBeenCalledWith("fsc", "v");
+  });
+});

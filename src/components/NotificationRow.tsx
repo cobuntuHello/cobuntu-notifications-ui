@@ -169,6 +169,8 @@ export function NotificationRow({ item, adapter, renderAvatar, now, onMuteThread
           isVerified: (payload.commenterIsVerified as boolean) ?? fallbackVerified,
         };
       case "POST_COMMENT_REPLY":
+      // Feed thread reply (T-512): same replier* keys.
+      case "FEED_THREAD_REPLY":
         return {
           name: (payload.replierName as string) || fallbackName,
           usertag: (payload.replierUsertag as string) || fallbackUsertag,
@@ -934,6 +936,18 @@ function buildMessage({
     case "FEED_MENTIONED":
       return {
         messageNode: line("FEED_MENTIONED", "{actor} mentioned you", { actor: actorSlot }),
+        snippet: maybe(payload.text),
+        isClickable: true,
+      };
+
+    // Someone replied in a feed thread you are in (T-512). On your own post it
+    // says so; otherwise "in a thread". A tap opens the thread (payload.postId).
+    case "FEED_THREAD_REPLY":
+      return {
+        messageNode:
+          payload.yourPost === true
+            ? line("FEED_THREAD_REPLY_yourPost", "{actor} replied to your post", { actor: actorSlot })
+            : line("FEED_THREAD_REPLY", "{actor} replied in a thread", { actor: actorSlot }),
         snippet: maybe(payload.text),
         isClickable: true,
       };
