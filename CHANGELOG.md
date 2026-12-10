@@ -4,6 +4,15 @@ All notable changes to `@cobuntu/notifications-ui`.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [Semver](https://semver.org/spec/v2.0.0.html).
 
+## 1.25.0 — 2026-12-10
+
+### Added
+- `SALE_COMPLETED_acquired` ("{buyer} acquired {product}"): a €0 sale (`isFree`, or `grossAmountMinor` 0) is no longer worded as bought "for €0.00".
+
+### Changed
+- `SALE_COMPLETED` opens the product's Buyers view (`/marketplace/<sku>/manage?view=buyers`, a course's `/learning/<id>/manage?view=buyers`); `/my-ledger` only when the row cannot name its product.
+- A sale with no buyer name falls back to `actor_someone` (translated) instead of the hardcoded English "Someone".
+
 ## 1.24.1 — 2026-11-20
 
 ### Changed

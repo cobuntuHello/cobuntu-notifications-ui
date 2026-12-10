@@ -80,8 +80,17 @@ function managePath(payload: Record<string, unknown>, view: string): string | nu
 
 export function destinationFor({ type, payload }: DestinationInput): string | null {
   switch (type) {
-    // ── The money is the point, so the ledger is the destination ──────────
+    /*
+     * A sale opens the product's Buyers view: who it was (name or email) and
+     * what they answered on its form, which is what a seller asks next. The
+     * personal ledger never lists a community's own sale, so a community
+     * product's owner landed on a page without it. The ledger stays the
+     * fallback for a row that cannot name its product.
+     */
     case "SALE_COMPLETED":
+      return managePath(payload, "buyers") ?? "/my-ledger";
+
+    // ── A refund is about the money, so the ledger is the destination ─────
     case "SALE_REFUNDED":
       return "/my-ledger";
 

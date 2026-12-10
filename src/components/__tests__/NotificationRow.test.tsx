@@ -186,6 +186,28 @@ describe("NotificationRow — commerce", () => {
     expect(container.textContent).not.toMatch(/undefined|NaN/);
   });
 
+  it("says a free sale was acquired, not bought for €0.00", () => {
+    // Product team copy: isFree. Owner's copy: the raw amount.
+    for (const payload of [
+      { buyerName: "guest@x.test", productName: "Reto", isFree: true },
+      { buyerName: "guest@x.test", productName: "Reto", saleAmount: "€0.00", grossAmountMinor: 0 },
+    ]) {
+      const { container, unmount } = render(<NotificationRow item={makeNotif({ type: "SALE_COMPLETED", payload })} adapter={{}} now={now} />);
+      expect(container.textContent).toContain("guest@x.test acquired Reto");
+      expect(container.textContent).not.toMatch(/bought|€0\.00/);
+      unmount();
+    }
+  });
+
+  it("names a buyer with no name or email in the reader's language", () => {
+    const item = makeNotif({ type: "SALE_COMPLETED", payload: { productName: "Reto", saleAmount: "€5.00" } });
+    const { container } = render(
+      <NotificationRow item={item} adapter={{}} now={now} labels={{ actor_someone: "Alguien", SALE_COMPLETED_withAmount: "{buyer} compró {product} por {amount}" }} />,
+    );
+    expect(container.textContent).toContain("Alguien compró Reto por €5.00");
+    expect(container.textContent).not.toContain("Someone");
+  });
+
   it("renders PURCHASE_COMPLETED from the buyer's side", () => {
     const item = makeNotif({
       type: "PURCHASE_COMPLETED",

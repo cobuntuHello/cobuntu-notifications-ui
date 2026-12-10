@@ -1418,10 +1418,26 @@ function buildMessage({
 
     case "SALE_COMPLETED": {
       const productName = (payload.productName as string) || "your product";
-      const buyerName = (payload.buyerName as string) || "Someone";
+      /*
+       * A guest has no account name; finances now sends their email instead.
+       * Only a buyer with neither falls back, and in the reader's language: the
+       * bare English "Someone" landed in the middle of a Spanish sentence.
+       */
+      const buyerName = (payload.buyerName as string) || labels?.actor_someone || "Someone";
       const saleAmount = payload.saleAmount as string | undefined;
+      /*
+       * A €0 sale was acquired, not bought, and "for €0.00" says nothing.
+       * The product team's copy says so with isFree; the owner's copy (the
+       * sale email's payload) carries the raw amount.
+       */
+      const isFree = payload.isFree === true || payload.grossAmountMinor === 0;
       return {
-        messageNode: saleAmount
+        messageNode: isFree
+          ? line("SALE_COMPLETED_acquired", "{buyer} acquired {product}", {
+              buyer: buyerName,
+              product: productName,
+            })
+          : saleAmount
           ? line("SALE_COMPLETED_withAmount", "{buyer} bought {product} for {amount}", {
               buyer: buyerName,
               product: productName,
