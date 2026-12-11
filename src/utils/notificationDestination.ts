@@ -235,6 +235,8 @@ export function destinationFor({ type, payload }: DestinationInput): string | nu
     // attendee list, the buyers, or the ledger for a donation.
     case "EVENT_REGISTRATION_RECEIVED":
     case "EVENT_ATTENDEE_CANCELLED":
+    // Luma let somebody in at 0: the attendee list, where the row says so.
+    case "LUMA_TICKET_UNPAID":
       return managePath(payload, "attendees");
     case "DONATION_RECEIVED":
       return managePath(payload, "ledger");

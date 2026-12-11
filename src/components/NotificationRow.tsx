@@ -1239,6 +1239,29 @@ function buildMessage({
       };
     }
 
+    /* Luma let somebody in at 0 on a ticket that costs money here (backend
+       core lumaUnpaid.ts). Yellow, like a payout to check: it is a decision
+       for the host before the night, comp or hole, not a failure. */
+    case "LUMA_TICKET_UNPAID": {
+      const eventName = (payload.itemName as string) || "your event";
+      const who = (payload.buyerName as string) || labels?.actor_guest || "A guest";
+      const count = typeof payload.tickets === "number" && payload.tickets > 1 ? payload.tickets : 1;
+      const zero = formatMinorAmount(0, payload.currency, locale);
+      const price = formatMinorAmount(payload.priceMinor, payload.currency, locale);
+      return {
+        messageNode: count === 1
+          ? line("LUMA_TICKET_UNPAID", "{buyer} got a ticket for {event} on Luma for {zero}", { buyer: who, event: eventName, zero: zero ?? "0" })
+          : line("LUMA_TICKET_UNPAID_many", "{buyer} got {count} tickets for {event} on Luma for {zero}", { buyer: who, count: String(count), event: eventName, zero: zero ?? "0" }),
+        snippet: price
+          ? (count === 1
+            ? (labels?.LUMA_TICKET_UNPAID_snippet ?? "It costs {price} here. Check it was a comp.").replace("{price}", price)
+            : (labels?.LUMA_TICKET_UNPAID_snippet_many ?? "Each costs {price} here. Check it was a comp.").replace("{price}", price))
+          : undefined,
+        iconOnly: <SolidIcon type="coin" tone="yellow" />,
+        isClickable: false,
+      };
+    }
+
     case "EVENT_ATTENDEE_CANCELLED": {
       const eventName = (payload.itemName as string) || "your event";
       const who = (payload.buyerName as string) || labels?.actor_guest || "A guest";
