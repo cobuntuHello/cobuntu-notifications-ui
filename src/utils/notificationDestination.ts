@@ -248,6 +248,9 @@ export function destinationFor({ type, payload }: DestinationInput): string | nu
     case "MILESTONE_REACHED":
       if (str(payload.kind) === "first_sale") return "/my-ledger";
       return managePath(payload, str(payload.itemType) === "event" ? "attendees" : "buyers");
+    // T-520: straight to the course's Submissions tab, where the work is.
+    case "COURSE_LEARNER_ASSIGNMENT_SUBMITTED":
+      return managePath(payload, "submissions");
     case "COURSE_LEARNER_STARTED":
     case "COURSE_LEARNER_LESSON_COMPLETED":
     case "COURSE_LEARNER_COMPLETED":
