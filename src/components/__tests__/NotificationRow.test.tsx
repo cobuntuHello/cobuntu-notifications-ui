@@ -662,11 +662,25 @@ describe("NotificationRow", () => {
  * Host and seller activity (backend T-333). Seven rows for what members do
  * with something the reader runs.
  */
+describe("NotificationRow — an assignment was sent (T-520)", () => {
+  it("names the learner and the course, with the lesson as the snippet", () => {
+    const { container } = render(
+      <NotificationRow
+        item={makeNotif({ type: "COURSE_LEARNER_ASSIGNMENT_SUBMITTED", payload: { itemName: "De Talento a Negocio", buyerName: "Ana", lessonTitle: "TAREA DÍA 1" } })}
+        adapter={{}}
+        now={now}
+      />,
+    );
+    expect(container.textContent).toContain("Ana sent an assignment in De Talento a Negocio");
+    expect(container.textContent).toContain("TAREA DÍA 1");
+  });
+});
+
 describe("NotificationRow — host and seller activity", () => {
   const TYPES = [
     "EVENT_REGISTRATION_RECEIVED", "EVENT_ATTENDEE_CANCELLED", "DONATION_RECEIVED",
     "COURSE_LEARNER_STARTED", "COURSE_LEARNER_LESSON_COMPLETED", "COURSE_LEARNER_COMPLETED",
-    "FILE_DOWNLOADED",
+    "FILE_DOWNLOADED", "COURSE_LEARNER_ASSIGNMENT_SUBMITTED",
   ];
 
   it("never falls back to the generic row, even with an empty payload", () => {

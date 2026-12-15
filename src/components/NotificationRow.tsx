@@ -1308,6 +1308,30 @@ function buildMessage({
       };
     }
 
+    /*
+     * A learner handed in an assignment (backend T-520). Its own row, never
+     * grouped: each submission is a piece of work the host will open, so
+     * "Ana and 12 others" would hide the thing they came for.
+     */
+    case "COURSE_LEARNER_ASSIGNMENT_SUBMITTED": {
+      const course = (payload.itemName as string) || "your course";
+      const who = (payload.buyerName as string) || labels?.actor_someone || "Someone";
+      return {
+        messageNode: line("COURSE_LEARNER_ASSIGNMENT_SUBMITTED", "{buyer} sent an assignment in {course}", { buyer: who, course }),
+        snippet: (payload.lessonTitle as string) || undefined,
+        iconOnly: (
+          <ActorWithBadge
+            name={who}
+            imageUrl={actorImageFor(payload, "buyer")}
+            glyphType="check"
+            tone="blue"
+            fallback={<SolidIcon type="check" tone="blue" />}
+            renderAvatar={renderAvatar}
+          />
+        ),
+      };
+    }
+
     case "COURSE_LEARNER_STARTED":
     case "COURSE_LEARNER_LESSON_COMPLETED":
     case "COURSE_LEARNER_COMPLETED": {

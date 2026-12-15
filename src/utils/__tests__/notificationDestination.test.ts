@@ -138,6 +138,7 @@ describe("host and seller activity (backend T-333)", () => {
 
   it("a course row goes to /learning by id, never by sku", () => {
     expect(d("COURSE_LEARNER_COMPLETED", { itemType: "product", itemId: "p1", itemHandle: "sku-1", productType: "COURSE" })).toBe("/learning/p1/manage?view=buyers");
+    expect(d("COURSE_LEARNER_ASSIGNMENT_SUBMITTED", { itemType: "product", itemId: "p1", itemHandle: "sku-1", productType: "COURSE" })).toBe("/learning/p1/manage?view=submissions");
   });
 
   it("a download lands on the product's buyers", () => {
