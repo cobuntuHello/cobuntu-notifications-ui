@@ -1329,6 +1329,9 @@ function buildMessage({
             renderAvatar={renderAvatar}
           />
         ),
+        // Like the other course rows: the destination (the Submissions tab)
+        // is what makes it clickable, via destinationFor.
+        isClickable: false,
       };
     }
 
